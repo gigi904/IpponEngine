@@ -1,0 +1,6 @@
+{
+  "name": "IpponEngine",
+  "description": "Software professionale per la gestione di tornei di Judo, conforme al regolamento IJF. Creato da Luigi Romanzi e Nicolò Broglia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
