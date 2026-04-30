@@ -4,6 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
+import JSZip from 'jszip';
 import { 
   Users, 
   Trophy, 
@@ -20,7 +21,9 @@ import {
   ArrowRight,
   Menu,
   X,
-  Target
+  Target,
+  FileCode,
+  Package
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
@@ -385,7 +388,32 @@ const DownloadPage: React.FC = () => {
     { name: 'Junior.java', path: '/java/Junior.java' },
     { name: 'Senior.java', path: '/java/Senior.java' },
     { name: 'Pool.java', path: '/java/Pool.java' },
+    { name: 'Match.java', path: '/java/Match.java' },
   ];
+
+  const downloadAll = async () => {
+    try {
+      const zip = new JSZip();
+      const folder = zip.folder("IpponEngine_Src");
+      
+      for (const file of javaFiles) {
+        const response = await window.fetch(file.path);
+        const text = await response.text();
+        folder?.file(file.name, text);
+      }
+      
+      const content = await zip.generateAsync({ type: "blob" });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(content);
+      link.download = "IpponEngine_SourceCode.zip";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(link.href);
+    } catch (error) {
+      console.error("Error creating zip:", error);
+    }
+  };
 
   return (
     <motion.div 
@@ -404,36 +432,40 @@ const DownloadPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-        <div className="bg-zinc-900 border border-white/10 p-10 rounded-2xl flex flex-col items-center hover:border-red-600/50 transition-all cursor-pointer group hover:bg-zinc-900/80">
+        <div className="bg-zinc-900 border border-white/10 p-10 rounded-2xl flex flex-col items-center hover:border-red-600/50 transition-all cursor-pointer group hover:bg-zinc-900/80" onClick={downloadAll}>
            <div className="w-16 h-16 bg-red-600/10 rounded-full flex items-center justify-center mb-6 text-red-500 group-hover:scale-110 transition-transform">
-             <Layers size={32} />
+             <Package size={32} />
            </div>
-           <h3 className="text-2xl font-bold text-white mb-2">Build finale (.jar)</h3>
-           <p className="text-gray-500 mb-8 text-sm text-center">Applicazione completa pronta per Windows, macOS e Linux (richiede Java 17+).</p>
-           <button className="w-full bg-red-600 text-white font-black py-4 rounded hover:bg-red-700 transition-colors shadow-lg shadow-red-600/10 active:scale-95">Download IpponEngine.jar</button>
+           <h3 className="text-2xl font-bold text-white mb-2">Source Code (.zip)</h3>
+           <p className="text-gray-500 mb-8 text-sm text-center">Scarica tutte le classi Java in un unico archivio compresso.</p>
+           <button className="w-full bg-red-600 text-white font-black py-4 rounded hover:bg-red-700 transition-colors shadow-lg shadow-red-600/10 active:scale-95">Download Sorgenti .zip</button>
         </div>
-        <div className="bg-zinc-900 border border-white/10 p-10 rounded-2xl flex flex-col items-center hover:border-red-600/50 transition-all cursor-pointer group hover:bg-zinc-900/80">
+        <div 
+          className="bg-zinc-900 border border-white/10 p-10 rounded-2xl flex flex-col items-center hover:border-red-600/50 transition-all cursor-pointer group hover:bg-zinc-900/80"
+          onClick={() => window.open("https://github.com/luigiromanzi/IpponEngine", "_blank")}
+        >
            <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-6 text-gray-400 group-hover:scale-110 transition-transform">
              <Github size={32} />
            </div>
-           <h3 className="text-2xl font-bold text-white mb-2">Source Code</h3>
-           <p className="text-gray-500 mb-8 text-sm text-center">Visualizza il repository completo su GitHub per contribuire al progetto.</p>
-           <button className="w-full border border-white/20 text-white font-black py-4 rounded hover:bg-white/10 transition-colors active:scale-95">GitHub Repository</button>
+           <h3 className="text-2xl font-bold text-white mb-2">Repository Online</h3>
+           <p className="text-gray-500 mb-8 text-sm text-center">Visualizza il progetto su GitHub per storico commmit e documentazione.</p>
+           <button className="w-full border border-white/20 text-white font-black py-4 rounded hover:bg-white/10 transition-colors active:scale-95 text-center">
+            GitHub Repository
+           </button>
         </div>
       </div>
 
       <div className="bg-zinc-900 border border-white/5 p-8 rounded-2xl">
         <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-3">
-          <Activity className="text-red-600" size={24} />
-          Classi Sorgenti Java
+          <FileCode className="text-red-600" size={24} />
+          Singoli File Sorgenti (.java)
         </h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {javaFiles.map((file) => (
             <a 
               key={file.name}
               href={file.path}
-              target="_blank"
-              rel="noopener noreferrer"
+              download={file.name}
               className="flex items-center justify-between p-4 bg-black/40 border border-white/5 rounded-lg hover:border-red-600/30 hover:bg-black transition-all group"
             >
               <div className="flex items-center gap-3">
@@ -557,7 +589,13 @@ const ContactPage: React.FC = () => {
           </div>
         </div>
 
-        <form className="bg-zinc-900 p-8 rounded-2xl border border-white/5 space-y-6">
+        <form 
+          className="bg-zinc-900 p-8 rounded-2xl border border-white/5 space-y-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            alert("Messaggio inviato correttamente! Ti risponderemo presto.");
+          }}
+        >
           <div>
             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest mb-2 block">Nome</label>
             <input type="text" className="w-full bg-black border border-white/10 rounded p-4 text-white focus:border-red-600 outline-none transition-colors" placeholder="Il tuo nome" />

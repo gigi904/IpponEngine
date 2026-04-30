@@ -8,12 +8,25 @@ public class Pool {
        this.atleti   = atleti;
        this.vittorie = new int[atleti.length];
    }
-   public void stampaTabellaPool() {
-       System.out.println("\n  POOL: " + nome);
-       System.out.println("  ┌──────────────────────────────────────┐");
-       for (int i = 0; i < atleti.length; i++)
-           System.out.printf("  │ %d. %-22s (%s)  │%n",
-               i + 1, atleti[i].getNome(), atleti[i].getFasciaPeso());
-       System.out.println("  └──────────────────────────────────────┘");
+   public void eseguiGirone() {
+       System.out.println("\n  ═══ INIZIO GIRONE: " + nome + " ═══");
+       for (int i = 0; i < atleti.length; i++) {
+           for (int j = i + 1; j < atleti.length; j++) {
+               Match m = new Match(atleti[i], atleti[j]);
+               m.simula();
+               String v = m.getVincitore();
+               if (v != null) {
+                   if (v.equals(atleti[i].getNome())) vittorie[i]++;
+                   else                                vittorie[j]++;
+               }
+           }
+       }
+       stampaClassifica();
+   }
+   private void stampaClassifica() {
+       System.out.println("\n  --- CLASSIFICA ---");
+       for (int i = 0; i < atleti.length; i++) {
+           System.out.println(atleti[i].getNome() + ": " + vittorie[i] + " vittorie");
+       }
    }
 }
